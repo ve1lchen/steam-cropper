@@ -22,6 +22,18 @@ node tools.mjs build
 
 В основе приложения — HTML, CSS, ES-модули и браузерные Canvas API. Такой стек позволяет запускать редактор без установки зависимостей, обрабатывать файлы в Web Worker и работать без доступа в интернет. GIF-кодировщик gifenc 1.0.3 включён в сборку вместе с лицензией в `public/vendor/`.
 
+## Публикация на GitHub Pages
+
+1. В репозитории откройте **Settings → Pages → Build and deployment**. В списке **Source** выберите **GitHub Actions**.
+2. Закоммитьте подготовленный файл `.github/workflows/pages.yml` вместе с README и отправьте коммит в `main`.
+3. Во вкладке **Actions → Deploy to GitHub Pages** дождитесь успешного завершения задач `build` и `deploy`. После первого деплоя откройте [Steam Cropper на GitHub Pages](https://ve1lchen.github.io/steam-cropper/).
+
+При каждом push в `main` workflow запускает тесты, собирает проект и публикует содержимое `dist/`. Файлы сборки в Git добавлять не требуется. [Документация GitHub Pages](https://docs.github.com/en/pages/getting-started-with-github-pages/using-custom-workflows-with-github-pages).
+
+Базовый путь относительный. Страница загружает стили и скрипты из текущего каталога, а браузер разрешает адреса модулей и обработчика экспорта относительно импортирующего модуля. Прямые ссылки `/steam-cropper/#editor` и `/steam-cropper/#guide` открывают тот же HTML при обновлении страницы.
+
+GitHub Pages раздаёт файлы приложения. Выбранные изображения и GIF браузер читает через File API, обрабатывает через Canvas и Web Worker и сохраняет локально через Blob URL. Публикацию иллюстрации в Steam пользователь выполняет отдельно.
+
 ## Размеры и кадрирование
 
 | Витрина | Экспорт |
