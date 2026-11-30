@@ -1,6 +1,7 @@
 import { initLanguage, language, t, translatedMessage } from './i18n.js'
 import { preset, layout, placement } from './geometry.js'
-import { inspect } from './media.js'
+import { Playback } from './playback.js'
+import { inspect, gifTiming } from './media.js'
 
 const el = id => document.getElementById(id)
 const surfaces = [el('surface'), el('preview'), el('full')]
@@ -10,6 +11,65 @@ let source, busy = false, autoHeight = true, results = [], drag
 for (const key of ['left', 'right', 'gap']) el(key).value = preset[key]
 el('height').value = 384
 
+const frameCanvases = surfaces.map(surface => surface.querySelector('canvas'))
+let player, history = [], cursor = -1
+function snapshot() {
+  const values = Object.fromEntries([...geom, 'mode', 'colors'].map(key => [key, el(key).value]))
+  return JSON.stringify({ values, pose, autoHeight })
+}
+function remember() {
+  if (!source || busy || !valid()) return
+  const state = snapshot()
+  if (state !== history[cursor]) {
+    history.splice(cursor + 1)
+    history.push(state)
+    if (history.length > 100) history.shift()
+    cursor = history.length - 1
+  }
+  historyButtons()
+}
+function historyButtons() {
+  el('undo').disabled = cursor <= 0 || busy
+  el('redo').disabled = cursor >= history.length - 1 || busy
+}
+function restore(direction) {
+  const state = history[cursor + direction]
+  if (!state || busy || drag) return
+  cursor += direction
+  const saved = JSON.parse(state)
+  Object.assign(pose, saved.pose)
+  autoHeight = saved.autoHeight
+  for (const [key, value] of Object.entries(saved.values)) el(key).value = value
+  changed()
+}
+el('undo').onclick = () => restore(-1)
+el('redo').onclick = () => restore(1)
+document.addEventListener('keydown', event => {
+  if (!source || busy || el('guide').hidden === false || el('viewer').open || !(event.ctrlKey || event.metaKey)) return
+  if (event.target.matches('input[type=number]:focus')) return
+  const key = event.key.toLowerCase()
+  if (key !== 'z' && key !== 'y') return
+  event.preventDefault()
+  restore(key === 'y' || event.shiftKey ? 1 : -1)
+})
+function playbackLabels() {
+  if (!player) return
+  el('playPause').textContent = t(player.playing ? 'Пауза' : 'Воспроизвести')
+  el('frameNumber').textContent = (player.index + 1) + ' / ' + player.timing.delays.length
+}
+el('playPause').onclick = () => {
+  if (player.playing) player.pause()
+  else {
+    player.playing = true
+    player.loops = 0
+    player.show(player.index === player.timing.delays.length - 1 ? 0 : player.index)
+  }
+}
+for (const [id, delta] of [['previous', -1], ['next', 1]]) el(id).onclick = () => {
+  player.pause()
+  player.show(player.index + delta)
+}
+el('guides').onchange = () => surfaces[0].classList.toggle('guides', el('guides').checked)
 function box() {
   const values = Object.fromEntries(geom.map(key => [key, el(key).valueAsNumber]))
   return layout(el('mode').value, values, values.height)
@@ -33,6 +93,11 @@ function name(tag) {
 }
 function render() {
   const split = el('mode').value === 'split'
+  historyButtons()
+  playbackLabels()
+  el('sourceOptions').hidden = !source
+  el('playback').hidden = !player
+  el('zipOption').hidden = !split
   el('split').hidden = el('gapLabel').hidden = !split
   el('palette').hidden = source?.type !== 'gif'
   el('empty').hidden = !!source
@@ -62,8 +127,8 @@ function render() {
     gap.style.left = b.parts[0].width * s + 'px'
     gap.style.width = +el('gap').value * s + 'px'
     if (rect) {
-      const img = surface.querySelector('img')
-      Object.assign(img.style, { left: rect.x * s + 'px', top: rect.y * s + 'px', width: rect.width * s + 'px', height: rect.height * s + 'px' })
+      const visual = surface.querySelector(player ? 'canvas' : 'img')
+      Object.assign(visual.style, { left: rect.x * s + 'px', top: rect.y * s + 'px', width: rect.width * s + 'px', height: rect.height * s + 'px' })
     }
   }
   el('zoom').max = Math.max(5, pose.zoom)
@@ -86,35 +151,61 @@ function proportionalHeight() {
 }
 function lock(value) {
   busy = value
-  for (const id of [...geom, 'mode', 'colors', 'replace', 'choose', 'file']) el(id).disabled = busy
+  for (const id of [...geom, 'mode', 'colors', 'replace', 'choose', 'file', 'keepCrop', 'zip', 'previous', 'next', 'playPause']) el(id).disabled = busy
   render()
 }
 async function load(file) {
   if (!file || busy) return
   lock(true)
   message('Чтение файла…')
-  let url
+  let url, decoder
   try {
     if (file.size > 128 * 1024 ** 2) throw Error('Выберите файл меньше 128 МиБ.')
-    const { type } = inspect(await file.arrayBuffer())
+    const buffer = await file.arrayBuffer()
+    const { type } = inspect(buffer)
     if (type === 'gif' && !(await globalThis.ImageDecoder?.isTypeSupported('image/gif'))) throw Error('Для GIF нужен браузер с ImageDecoder, например Chrome или Edge.')
     url = URL.createObjectURL(file)
     const img = new Image()
     img.src = url
     await img.decode()
     if (img.naturalWidth * img.naturalHeight > 64000000) throw Error('Исходное изображение превышает 64 мегапикселя.')
+    const keep = source && el('keepCrop').checked && valid()
+    let timing
+    if (type === 'gif') {
+      timing = gifTiming(buffer)
+      const scale = Math.min(1, 2048 / Math.max(img.naturalWidth, img.naturalHeight))
+      decoder = new ImageDecoder({ data: buffer, type: 'image/gif', preferAnimation: true,
+        desiredWidth: Math.max(1, Math.round(img.naturalWidth * scale)), desiredHeight: Math.max(1, Math.round(img.naturalHeight * scale)) })
+      await decoder.completed
+      await decoder.tracks.ready
+      if (decoder.tracks.selectedTrack.frameCount !== timing.delays.length) throw Error('Не удалось восстановить все кадры GIF.')
+    }
+    player?.close()
+    player = decoder && new Playback(decoder, timing, frameCanvases, playbackLabels, message)
+    decoder = null
     if (source) URL.revokeObjectURL(source.url)
     source = { file, type, url, width: img.naturalWidth, height: img.naturalHeight }
     url = null
-    for (const surface of surfaces) surface.querySelector('img').src = source.url
+    for (const surface of surfaces) {
+      const img = surface.querySelector('img')
+      img.hidden = !!player
+      if (player) img.removeAttribute('src')
+      else img.src = source.url
+      surface.querySelector('canvas').hidden = !player
+    }
+    player?.show(0)
     el('filename').textContent = file.name + ' · ' + source.width + ' × ' + source.height
-    Object.assign(pose, { zoom: 1, x: 0, y: 0 })
-    autoHeight = true
-    proportionalHeight()
+    if (!keep) {
+      Object.assign(pose, { zoom: 1, x: 0, y: 0 })
+      autoHeight = true
+      proportionalHeight()
+    } else autoHeight = false
+    history = [snapshot()]
+    cursor = 0
     changed()
-    if (Math.round(box().width * source.height / source.width) > box().height) message('Высота ограничена для экспорта. Настройте масштаб или кадрирование.')
+    if (!keep && Math.round(box().width * source.height / source.width) > box().height) message('Высота ограничена для экспорта. Настройте масштаб или кадрирование.')
   } catch (e) { message(e.name === 'EncodingError' ? 'Браузер не смог прочитать изображение.' : e.message) }
-  finally { if (url) URL.revokeObjectURL(url); lock(false); el('file').value = '' }
+  finally { decoder?.close(); if (url) URL.revokeObjectURL(url); lock(false); el('file').value = '' }
 }
 el('choose').onclick = el('replace').onclick = () => el('file').click()
 el('file').onchange = e => load(e.target.files[0])
@@ -127,13 +218,15 @@ for (const id of [...geom, 'mode']) el(id).oninput = () => {
   changed()
   if (!valid()) message('Введите целые размеры в допустимых пределах. Площадь композиции — до 16 мегапикселей.')
 }
-el('colors').onchange = changed
+for (const id of [...geom, 'mode', 'zoom']) el(id).onchange = remember
+el('colors').onchange = () => { changed(); remember() }
 el('zoom').oninput = e => { pose.zoom = +e.target.value; changed() }
-for (const k of ['x', 'y']) el(k).onchange = () => { pose[k] = Math.round(el(k).valueAsNumber || 0); changed() }
+for (const k of ['x', 'y']) el(k).onchange = () => { pose[k] = Math.round(el(k).valueAsNumber || 0); changed(); remember() }
 function center(fill) {
   const b = box(), sx = b.width / source.width, sy = b.height / source.height
   Object.assign(pose, { x: 0, y: 0, zoom: fill ? Math.max(sx, sy) / Math.min(sx, sy) : 1 })
   changed()
+  remember()
 }
 el('fit').onclick = () => center(false)
 el('fill').onclick = () => center(true)
@@ -144,12 +237,16 @@ canvas.onpointerdown = e => {
   canvas.setPointerCapture(e.pointerId)
   drag = { id: e.pointerId, px: e.clientX, py: e.clientY, x: pose.x, y: pose.y }
 }
-canvas.onlostpointercapture = () => { drag = null }
+canvas.onlostpointercapture = () => { drag = null; remember() }
 canvas.onpointermove = e => {
   if (!drag || drag.id !== e.pointerId || busy) return
   const factor = box().width / canvas.getBoundingClientRect().width
   pose.x = Math.round(drag.x + (e.clientX - drag.px) * factor)
   pose.y = Math.round(drag.y + (e.clientY - drag.py) * factor)
+  if (el('snap').checked) {
+    if (Math.abs(pose.x) <= 6 * factor) pose.x = 0
+    if (Math.abs(pose.y) <= 6 * factor) pose.y = 0
+  }
   changed()
 }
 canvas.onkeydown = e => {
@@ -160,6 +257,7 @@ canvas.onkeydown = e => {
   pose.x += move[0] * step
   pose.y += move[1] * step
   changed()
+  remember()
 }
 
 el('save').onclick = () => {
@@ -176,19 +274,21 @@ el('save').onclick = () => {
     worker.onmessage = ({ data }) => {
       if (data.error) return finish(data.error)
       if (!data.blobs) return message('Экспорт · ' + data.progress + '%')
-      data.blobs.forEach((blob, i) => {
+      const files = data.blobs.map((blob, i) => ({ blob, filename: name(b.parts[i].tag) }))
+      if (data.archive) files.unshift({ blob: data.archive, filename: source.file.name.replace(/\.[^.]+$/, '') + '-showcase.zip' })
+      files.forEach(({ blob, filename }, i) => {
         const a = document.createElement('a')
         a.href = URL.createObjectURL(blob)
         results.push(a.href)
-        a.download = name(b.parts[i].tag)
+        a.download = filename
         a.dataset.bytes = blob.size
         labelDownload(a)
         el('downloads').append(a)
-        a.click()
+        if (!data.archive || i === 0) a.click()
       })
       finish('Файлы готовы. Если браузер остановил загрузку, используйте ссылки под кнопкой сохранения.')
     }
-    worker.postMessage({ file: source.file, type: source.type, box: b, rect: placement(b, source, pose), colors: +el('colors').value })
+    worker.postMessage({ file: source.file, type: source.type, box: b, rect: placement(b, source, pose), archiveNames: b.parts.length === 2 && el('zip').checked ? b.parts.map(p => name(p.tag)) : null, colors: +el('colors').value })
   } catch (e) { finish('Не удалось запустить экспорт. ' + e.message) }
 }
 new ResizeObserver(render).observe(el('stage'))

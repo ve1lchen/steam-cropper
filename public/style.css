@@ -52,3 +52,13 @@ header { gap: 12px; }
 header .local { margin-left: auto; }
 #language { width: auto; font-size: 14px; }
 @media(max-width:550px) { header .local { display:none; } #language { margin-left:auto; } }
+.surface .gif-frame { position:absolute; pointer-events:none; }
+#surface.guides::after {
+  content:""; position:absolute; inset:0; pointer-events:none;
+  background: linear-gradient(var(--gold),var(--gold)) center / 1px 100% no-repeat,
+              linear-gradient(var(--gold),var(--gold)) center / 100% 1px no-repeat;
+}
+.edit-options { display:grid; gap:10px; padding:12px 20px; }
+fieldset .edit-options { padding:12px 0 0; }
+.edit-options label, .card .inline-option { display:flex; align-items:center; gap:8px; }
+.edit-options input, .inline-option input { width:auto; accent-color:var(--blue); }

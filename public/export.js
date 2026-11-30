@@ -1,7 +1,8 @@
 import { GIFEncoder, quantize, applyPalette } from './vendor/gifenc.esm.js'
+import { zipFiles } from './zip.js'
 import { gifTiming } from './media.js'
 
-self.onmessage = async ({ data: { file, type, box, rect, colors } }) => {
+self.onmessage = async ({ data: { file, type, box, rect, colors, archiveNames } }) => {
   let decoder, bitmap
   try {
     const outputs = box.parts.map(part => {
@@ -42,7 +43,8 @@ self.onmessage = async ({ data: { file, type, box, rect, colors } }) => {
       if (encoder) encoder.finish()
       blobs.push(encoder ? new Blob([encoder.bytesView()], { type: 'image/gif' }) : await canvas.convertToBlob({ type: 'image/png' }))
     }
-    self.postMessage({ blobs })
+    const archive = archiveNames ? await zipFiles(archiveNames, blobs) : null
+    self.postMessage({ blobs, archive })
   } catch (error) {
     self.postMessage({ error: 'Ошибка экспорта. ' + error.message })
   } finally { decoder?.close(); bitmap?.close() }
