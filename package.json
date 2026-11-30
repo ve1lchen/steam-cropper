@@ -1,0 +1,11 @@
+{
+  "name": "steam-cropper",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node tools.mjs",
+    "build": "node tools.mjs build",
+    "test": "node --test"
+  }
+}
