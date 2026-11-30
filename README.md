@@ -2,7 +2,7 @@
 
 Браузерный редактор для витрин профиля Steam. Перетащите изображение или GIF, подберите кадрирование и скачайте готовую иллюстрацию. Для составной витрины редактор вырезает обе части из одного полотна. Исходник и результаты остаются на вашем устройстве.
 
-**Адрес проекта после публикации** — [Steam Cropper на GitHub Pages](https://ve1lchen.github.io/steam-cropper/).
+**[Открыть редактор](https://ve1lchen.github.io/steam-cropper/#editor)** · [Гайд по оформлению витрины](https://ve1lchen.github.io/steam-cropper/#guide)
 
 ## Подготовить иллюстрацию
 
@@ -48,10 +48,6 @@ node tools.mjs build
 
 Сборка копирует содержимое `public/` в `dist/`. Эту папку можно раздавать через localhost или HTTPS. HTML, CSS и ES-модули работают напрямую в браузере, поэтому установка npm-пакетов не требуется. Браузер читает выбранные файлы через File API, выполняет экспорт в Web Worker и создаёт локальные ссылки для скачивания. GIF-кодировщик поставляется вместе с приложением. [Лицензия gifenc](public/vendor/LICENSE.md).
 
-## Опубликовать на GitHub Pages
+## Обновление сайта
 
-1. Откройте **Settings → Pages → Build and deployment** и выберите **GitHub Actions** в списке **Source**.
-2. Отправьте изменения в ветку `main`. Workflow запустит тесты, соберёт проект и передаст каталог `dist/` в GitHub Pages.
-3. В **Actions → Deploy to GitHub Pages** дождитесь успешного завершения задач `build` и `deploy`. Ссылка на опубликованный сайт появится у задачи `deploy`.
-
-Приложение использует относительные пути к ресурсам. Редактор открывается по адресу `/steam-cropper/#editor`, гайд — по адресу `/steam-cropper/#guide`. Оба адреса поддерживают обновление страницы. [Workflow публикации](.github/workflows/pages.yml).
+Сайт опубликован на GitHub Pages. При каждом push в `main` GitHub Actions запускает тесты, собирает проект и публикует содержимое `dist/`. Ход публикации и ссылку на развёрнутую версию можно посмотреть в [истории запусков](https://github.com/ve1lchen/steam-cropper/actions/workflows/pages.yml). [Конфигурация workflow](.github/workflows/pages.yml).
