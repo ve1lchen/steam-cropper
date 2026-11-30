@@ -37,6 +37,7 @@ const english = {
   "Войдите в Steam Community в браузере и откройте страницу загрузки по ссылке ниже. Если читаете гайд во встроенной вкладке, скопируйте адрес ссылки в браузер, где вы вошли в Steam. Для работы, не связанной с игрой, выберите соответствующий вариант. Загрузите каждый сохранённый файл отдельно, укажите название и выберите общедоступную видимость, если витрина предназначена для всех посетителей.": "Sign in to Steam Community in your browser and open the upload page below. If you are reading this guide in an embedded tab, open the link in the browser where you signed in. For artwork unrelated to a game, select the corresponding option. Upload each exported file separately, enter a title, and choose public visibility if everyone should see the showcase.",
   "Открыть загрузку в Steam": "Open Steam artwork upload",
   "Для длинной иллюстрации:": "For tall artwork:",
+  "Откройте консоль с помощью клавиши F12 и выполните следующую команду: $J('#image_width').val('1000');$J('#image_height').val('1');": "Open the console by pressing F12 and enter the following command: $J(‘#image_width’).val(‘1000’);$J(‘#image_height’).val(‘1’);",
   "4. Соберите витрину в профиле": "4. Assemble the showcase on your profile",
   "Откройте «Редактировать профиль» → «Витрины» и выберите тот же тип, что и в редакторе. Для обычной витрины поставьте файл": "Open Edit Profile → Featured Showcase and select the showcase type you used in the editor. For a split layout, place the",
   "в большой слот, а": "file in the large slot and the",
