@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="dark"><title>Steam Cropper — редактор витрин</title><link rel="stylesheet" href="./style.css"></head>
-<body><header><div class="brand"><i class="logo" aria-hidden="true"></i>Steam Cropper</div><span class="local">◉ &nbsp; Локальная обработка</span></header>
+<body><header><div class="brand"><i class="logo" aria-hidden="true"></i>Steam Cropper</div><span class="local">◉ &nbsp; Локальная обработка</span><select id="language" aria-label="Язык / Language"><option value="ru" lang="ru">Русский</option><option value="en" lang="en">English</option></select></header>
 <main><nav class="tabs" aria-label="Разделы приложения"><a href="#editor" aria-current="page">Редактор</a><a href="#guide">Гайд</a></nav>
 <section id="editor"><h1>Редактор витрин</h1>
 <div class="columns"><section class="work"><div class="bar"><h2>Рабочее полотно</h2><span id="dims" class="mono"></span></div>
@@ -24,7 +24,7 @@
 <p>Войдите в Steam Community в браузере и откройте страницу загрузки по ссылке ниже. Если читаете гайд во встроенной вкладке, скопируйте адрес ссылки в браузер, где вы вошли в Steam. Для работы, не связанной с игрой, выберите соответствующий вариант. Загрузите каждый сохранённый файл отдельно, укажите название и выберите общедоступную видимость, если витрина предназначена для всех посетителей.</p>
 <a href="https://steamcommunity.com/sharedfiles/edititem/767/3/" target="_blank" rel="noopener noreferrer">Открыть загрузку в Steam</a>
 <p>Для длинной иллюстрации: </p>
-<p>Откройте консоль с помощью клавиши F12 и выполните следующую команду: $J('#image_width').val('1000');$J('#image_height').val('1');</p>
+<p data-en="Check the full height and alignment on your profile after uploading.">Откройте консоль с помощью клавиши F12 и выполните следующую команду: $J('#image_width').val('1000');$J('#image_height').val('1');</p>
 <h2>4. Соберите витрину в профиле</h2>
 <p>Откройте «Редактировать профиль» → «Витрины» и выберите тот же тип, что и в редакторе. Для обычной витрины поставьте файл <code>-left</code> в большой слот, а <code>-right</code> — в верхний правый. Для избранной укажите файл <code>-featured</code>. Сохраните изменения и проверьте результат на странице профиля.</p>
 </article><aside class="card title-help"><h2>Пустое название</h2>

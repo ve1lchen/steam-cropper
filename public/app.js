@@ -1,3 +1,4 @@
+import { initLanguage, language, t, translatedMessage } from './i18n.js'
 import { preset, layout, placement } from './geometry.js'
 import { inspect } from './media.js'
 
@@ -17,7 +18,11 @@ function relevant() { return el('mode').value === 'split' ? geom : ['height'] }
 function valid() {
   return relevant().every(key => el(key).validity.valid) && box().width * box().height <= 16000000
 }
-function message(text) { el('status').textContent = text }
+let currentMessage = ''
+function message(text) {
+  currentMessage = text
+  el('status').textContent = translatedMessage(text)
+}
 function clearResults() {
   for (const url of results) URL.revokeObjectURL(url)
   results = []
@@ -37,7 +42,7 @@ function render() {
   el('actual').disabled = el('save').disabled
   el('files').replaceChildren()
   if (!valid()) {
-    el('dims').textContent = 'Проверьте размеры'
+    el('dims').textContent = t('Проверьте размеры')
     for (const item of surfaces) item.hidden = true
     return
   }
@@ -68,7 +73,7 @@ function render() {
   el('y').value = pose.y
   for (const p of b.parts) {
     const row = document.createElement('div')
-    row.textContent = (source ? name(p.tag) : ({ left: 'Левая часть', right: 'Правая часть', featured: 'Иллюстрация' })[p.tag]) + ' · ' + p.width + ' × ' + b.height
+    row.textContent = (source ? name(p.tag) : t(({ left: 'Левая часть', right: 'Правая часть', featured: 'Иллюстрация' })[p.tag])) + ' · ' + p.width + ' × ' + b.height
     el('files').append(row)
   }
 }
@@ -176,7 +181,8 @@ el('save').onclick = () => {
         a.href = URL.createObjectURL(blob)
         results.push(a.href)
         a.download = name(b.parts[i].tag)
-        a.textContent = 'Скачать ' + a.download + ' · ' + (blob.size / 1024).toLocaleString('ru', { maximumFractionDigits: 1 }) + ' КиБ'
+        a.dataset.bytes = blob.size
+        labelDownload(a)
         el('downloads').append(a)
         a.click()
       })
@@ -225,10 +231,23 @@ el('copyTitle').onclick = async () => {
   const field = el('blankTitle')
   try {
     await navigator.clipboard.writeText(field.value)
-    el('copyStatus').textContent = 'Символ скопирован.'
+    el('copyStatus').dataset.message = 'Символ скопирован.'
   } catch {
     field.focus()
     field.select()
-    el('copyStatus').textContent = 'Символ выделен. Выберите «Копировать» в контекстном меню или нажмите Ctrl+C.'
+    el('copyStatus').dataset.message = 'Символ выделен. Выберите «Копировать» в контекстном меню или нажмите Ctrl+C.'
   }
+  el('copyStatus').textContent = t(el('copyStatus').dataset.message)
 }
+
+function labelDownload(link) {
+  const size = (Number(link.dataset.bytes) / 1024).toLocaleString(language, { maximumFractionDigits: 1 })
+  link.textContent = t('Скачать ') + link.download + ' · ' + size + t(' КиБ')
+}
+
+initLanguage(() => {
+  render()
+  message(currentMessage)
+  el('copyStatus').textContent = t(el('copyStatus').dataset.message || '')
+  for (const link of el('downloads').children) labelDownload(link)
+})
