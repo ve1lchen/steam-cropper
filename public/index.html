@@ -1,7 +1,8 @@
 <!doctype html>
 <html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="dark"><title>Steam Cropper — редактор витрин</title><link rel="stylesheet" href="./style.css"></head>
 <body><header><div class="brand"><i class="logo" aria-hidden="true"></i>Steam Cropper</div><span class="local">◉ &nbsp; Локальная обработка</span></header>
-<main><h1>Редактор витрин</h1>
+<main><nav class="tabs" aria-label="Разделы приложения"><a href="#editor" aria-current="page">Редактор</a><a href="#guide">Гайд</a></nav>
+<section id="editor"><h1>Редактор витрин</h1>
 <div class="columns"><section class="work"><div class="bar"><h2>Рабочее полотно</h2><span id="dims" class="mono"></span></div>
 <div class="stage" id="stage"><div class="surface" id="surface" tabindex="0" role="group" aria-label="Область кадрирования. Стрелки перемещают изображение."><img alt="" draggable="false"><i class="gap"></i></div>
 <div id="empty"><i class="picture" aria-hidden="true">▧</i><b>Добавьте изображение</b><span>Перетащите файл в окно</span><button class="primary" id="choose">Выбрать файл</button><small>PNG · JPEG · WebP · GIF</small></div></div>
@@ -13,7 +14,22 @@
 <div class="pair"><label>Высота, px<input id="height" type="number" min="1" max="8192" required></label><label id="gapLabel">Отступ, px<input id="gap" type="number" min="0" max="512" required></label></div></section>
 <section class="card"><div class="row"><h2>Предпросмотр</h2><button id="actual" disabled aria-haspopup="dialog">Открыть 1:1</button></div><div class="mini"><div class="surface" id="preview"><img alt="" draggable="false"><i class="gap"></i></div></div>
 <label id="palette" hidden>Цветов в GIF<select id="colors"><option>256</option><option>128</option><option>64</option></select></label>
-<div id="files"></div><button id="save" class="primary" disabled>Сохранить файлы</button><div id="downloads"></div></section></aside></div><p role="status" id="status" aria-live="polite"></p></main>
+<div id="files"></div><button id="save" class="primary" disabled>Сохранить файлы</button><div id="downloads"></div></section></aside></div><p role="status" id="status" aria-live="polite"></p></section><section id="guide" hidden><h1>Как создать витрину Steam</h1>
+<div class="guide-layout"><article class="card steps">
+<h2>1. Выберите тип витрины</h2>
+<p>Для одной цельной картинки выберите «Избранная иллюстрация». Для композиции из широкой левой и узкой правой частей выберите «Обычная витрина».</p>
+<h2>2. Подготовьте файлы</h2>
+<p>Перетащите изображение или GIF в редактор. Настройте масштаб и положение, затем нажмите «Открыть 1:1». Проверьте, где проходит стык. Нажмите «Сохранить файлы».</p>
+<h2>3. Загрузите иллюстрации в Steam</h2>
+<p>Откройте в профиле раздел «Иллюстрации» и выберите загрузку. Для работы, не связанной с игрой, выберите соответствующий вариант. Загрузите каждый сохранённый файл отдельно, укажите название и выберите общедоступную видимость, если витрина предназначена для всех посетителей.</p>
+<a href="https://steamcommunity.com/sharedfiles/edititem/767/3/" target="_blank" rel="noopener noreferrer">Открыть загрузку в Steam</a>
+<h2>4. Соберите витрину в профиле</h2>
+<p>Откройте «Редактировать профиль» → «Витрины» и выберите тот же тип, что и в редакторе. Для обычной витрины поставьте файл <code>-left</code> в большой слот, а <code>-right</code> — в верхний правый. Для избранной укажите файл <code>-featured</code>. Сохраните изменения и проверьте результат на странице профиля.</p>
+</article><aside class="card title-help"><h2>Пустое название</h2>
+<p>Скопируйте невидимый символ, очистите поле «Название» при загрузке иллюстрации и вставьте символ. Для витрины из двух частей повторите это при загрузке второй части.</p>
+<label>Символ для названия · U+2800<input id="blankTitle" readonly value="&#x2800;"></label>
+<button id="copyTitle" class="primary">Скопировать символ</button><span id="copyStatus" role="status"></span>
+<a href="https://steamcommunity.com/sharedfiles/filedetails/?id=1403445368" target="_blank" rel="noopener noreferrer">Руководство в Steam Community</a></aside></div></section></main>
 <dialog id="viewer" aria-labelledby="viewerTitle">
 <div class="bar"><h2 id="viewerTitle">Предпросмотр 1:1</h2><button id="dismiss" autofocus>Закрыть</button></div>
 <div class="profile-scroll" tabindex="0" aria-label="Композиция в полном размере"><div class="surface" id="full"><img alt="Композиция витрины" draggable="false"><i class="gap"></i></div></div>

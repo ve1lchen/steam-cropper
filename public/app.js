@@ -210,3 +210,25 @@ for (const type of ['keydown', 'keyup']) {
   })
 }
 window.addEventListener('blur', () => showStrip(false))
+function selectSection() {
+  const guide = location.hash === '#guide'
+  el('guide').hidden = !guide
+  el('editor').hidden = guide
+  for (const link of document.querySelectorAll('.tabs a')) {
+    if (link.hash === (guide ? '#guide' : '#editor')) link.setAttribute('aria-current', 'page')
+    else link.removeAttribute('aria-current')
+  }
+}
+window.addEventListener('hashchange', selectSection)
+selectSection()
+el('copyTitle').onclick = async () => {
+  const field = el('blankTitle')
+  try {
+    await navigator.clipboard.writeText(field.value)
+    el('copyStatus').textContent = 'Символ скопирован.'
+  } catch {
+    field.focus()
+    field.select()
+    el('copyStatus').textContent = 'Символ выделен. Выберите «Копировать» в контекстном меню или нажмите Ctrl+C.'
+  }
+}

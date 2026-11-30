@@ -37,3 +37,14 @@
 #full .gap { background: #1b2838; box-shadow: none; }
 .show-strip #full .gap { background: transparent; outline: 1px dashed var(--gold); }
 #reveal { touch-action: none; user-select: none; }
+.tabs { display: flex; gap: 6px; margin-bottom: 24px; }
+.tabs a { color: var(--muted); padding: 8px 16px; border-radius: 6px; text-decoration: none; }
+.tabs a[aria-current] { color: var(--fg); background: var(--wave); font-weight: 650; }
+.tabs a:hover { text-decoration: underline; }
+.guide-layout { display: grid; grid-template-columns: minmax(0, 2fr) minmax(260px, 1fr); gap: 20px; align-items: start; }
+.steps h2:not(:first-child) { margin-top: 24px; }
+.steps p, .title-help p { line-height: 1.65; }
+.title-help { display: grid; gap: 12px; }
+.title-help p, .title-help>h2+label { margin: 0; }
+.guide-layout a { color: var(--foam); }
+@media(max-width:800px) { .guide-layout { grid-template-columns: 1fr; } }
