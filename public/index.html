@@ -11,6 +11,11 @@
 <aside><section class="card"><h2>Параметры витрины</h2><label>Тип витрины<select id="mode"><option value="split">Обычная витрина</option><option value="featured">Избранная иллюстрация</option></select></label>
 <div class="pair" id="split"><label>Левая часть, px<input id="left" type="number" min="1" max="4096" required></label><label>Правая часть, px<input id="right" type="number" min="1" max="4096" required></label></div>
 <div class="pair"><label>Высота, px<input id="height" type="number" min="1" max="8192" required></label><label id="gapLabel">Отступ, px<input id="gap" type="number" min="0" max="512" required></label></div></section>
-<section class="card"><div class="row"><h2>Предпросмотр</h2><span class="viewicon" aria-hidden="true">◫</span></div><div class="mini"><div class="surface" id="preview"><img alt="" draggable="false"><i class="gap"></i></div></div>
+<section class="card"><div class="row"><h2>Предпросмотр</h2><button id="actual" disabled aria-haspopup="dialog">Открыть 1:1</button></div><div class="mini"><div class="surface" id="preview"><img alt="" draggable="false"><i class="gap"></i></div></div>
 <label id="palette" hidden>Цветов в GIF<select id="colors"><option>256</option><option>128</option><option>64</option></select></label>
-<div id="files"></div><button id="save" class="primary" disabled>Сохранить файлы</button><div id="downloads"></div></section></aside></div><p role="status" id="status" aria-live="polite"></p></main><script type="module" src="./app.js"></script></body></html>
+<div id="files"></div><button id="save" class="primary" disabled>Сохранить файлы</button><div id="downloads"></div></section></aside></div><p role="status" id="status" aria-live="polite"></p></main>
+<dialog id="viewer" aria-labelledby="viewerTitle">
+<div class="bar"><h2 id="viewerTitle">Предпросмотр 1:1</h2><button id="dismiss" autofocus>Закрыть</button></div>
+<div class="profile-scroll" tabindex="0" aria-label="Композиция в полном размере"><div class="surface" id="full"><img alt="Композиция витрины" draggable="false"><i class="gap"></i></div></div>
+<div class="bar"><span id="fullDims" class="mono"></span><button id="reveal">Удерживайте, чтобы показать полосу</button></div>
+</dialog><script type="module" src="./app.js"></script></body></html>

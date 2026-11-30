@@ -2,7 +2,7 @@ import { preset, layout, placement } from './geometry.js'
 import { inspect } from './media.js'
 
 const el = id => document.getElementById(id)
-const surfaces = [el('surface'), el('preview')]
+const surfaces = [el('surface'), el('preview'), el('full')]
 const geom = ['left', 'right', 'gap', 'height']
 const pose = { zoom: 1, x: 0, y: 0 }
 let source, busy = false, autoHeight = true, results = [], drag
@@ -34,6 +34,7 @@ function render() {
   el('replace').hidden = !source
   el('transform').disabled = busy || !source || !valid()
   el('save').disabled = busy || !source || !valid()
+  el('actual').disabled = el('save').disabled
   el('files').replaceChildren()
   if (!valid()) {
     el('dims').textContent = 'Проверьте размеры'
@@ -43,10 +44,12 @@ function render() {
   const b = box()
   const rect = source && placement(b, source, pose)
   el('dims').textContent = b.width + ' × ' + b.height + ' px'
+  el('fullDims').textContent = el('dims').textContent
+  el('reveal').hidden = !split || +el('gap').value === 0
   for (const surface of surfaces) {
     surface.hidden = false
     const parent = surface.parentElement
-    const s = Math.min(parent.clientWidth * .88 / b.width, parent.clientHeight * .84 / b.height)
+    const s = surface.id === 'full' ? 1 : Math.min(parent.clientWidth * .88 / b.width, parent.clientHeight * .84 / b.height)
     surface.style.width = b.width * s + 'px'
     surface.style.height = b.height * s + 'px'
     const gap = surface.querySelector('.gap')
@@ -185,3 +188,25 @@ el('save').onclick = () => {
 new ResizeObserver(render).observe(el('stage'))
 new ResizeObserver(render).observe(el('preview').parentElement)
 render()
+const viewer = el('viewer')
+const reveal = el('reveal')
+function showStrip(visible) {
+  viewer.classList.toggle('show-strip', visible)
+}
+el('actual').onclick = () => viewer.showModal()
+el('dismiss').onclick = () => viewer.close()
+viewer.onclose = () => showStrip(false)
+reveal.onpointerdown = event => {
+  if (event.button !== 0) return
+  reveal.setPointerCapture(event.pointerId)
+  showStrip(true)
+}
+reveal.onpointerup = reveal.onlostpointercapture = reveal.onpointercancel = reveal.onblur = () => showStrip(false)
+for (const type of ['keydown', 'keyup']) {
+  reveal.addEventListener(type, event => {
+    if (event.key !== ' ' && event.key !== 'Enter') return
+    event.preventDefault()
+    showStrip(type === 'keydown')
+  })
+}
+window.addEventListener('blur', () => showStrip(false))
