@@ -5,7 +5,7 @@ import { gifTiming } from '../public/media.js'
 import { GIFEncoder } from '../public/vendor/gifenc.esm.js'
 
 test('split skips the gutter in a shared coordinate system', () => {
-  const box = layout('split', preset, 150)
+  const box = layout('split', 150)
   assert.equal(box.parts[1].x, preset.left + preset.gap)
   assert.equal(box.width, box.parts[1].x + preset.right)
   const rect = placement(box, { width: box.width, height: 150 }, { zoom: 2, x: 5, y: -3 })

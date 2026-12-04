@@ -1,53 +1,58 @@
 # Steam Cropper
 
-Браузерный редактор для витрин профиля Steam. Перетащите изображение или GIF, подберите кадрирование и скачайте готовую иллюстрацию. Для составной витрины редактор вырезает обе части из одного полотна. Исходник и результаты остаются на вашем устройстве.
+Prepare an image or animated GIF for your Steam profile. Crop one featured artwork or line up two panels across a showcase gap. Editing and export happen in your browser, so your files stay on your device.
 
-**[Открыть редактор](https://ve1lchen.github.io/steam-cropper/#editor)** · [Гайд по оформлению витрины](https://ve1lchen.github.io/steam-cropper/#guide)
+**[Open the editor](https://ve1lchen.github.io/steam-cropper/#editor)** · [Steam upload guide](https://ve1lchen.github.io/steam-cropper/#guide)
 
-## Подготовить иллюстрацию
+## Choose your showcase
 
-1. Выберите тип витрины и откройте PNG, JPEG, WebP или GIF. Высота композиции автоматически подстроится под пропорции исходника. При необходимости задайте её вручную.
-2. Переместите изображение и настройте масштаб. «Вписать» показывает исходник целиком, «Заполнить» покрывает всё полотно. Для точного сдвига используйте стрелки или поля координат. Shift со стрелкой перемещает изображение на 10 px.
-3. Откройте **предпросмотр 1:1**. В обычной витрине удерживайте кнопку показа полосы, чтобы увидеть, какая часть изображения попадёт в отступ. GIF можно поставить на паузу и проверить стык на соседних кадрах.
-4. Нажмите **«Сохранить файлы»**. Обе части обычной витрины по умолчанию скачиваются в ZIP. Под кнопкой также появляются отдельные ссылки с фактическим размером каждого файла.
-
-| Витрина | Что получится |
-| --- | --- |
-| Избранная иллюстрация | Один файл шириной 630 px |
-| Обычная витрина | Два файла одинаковой высоты. По умолчанию слева 506 px, справа 100 px, между ними 8 px |
-
-Ширины взяты из рекомендаций авторов Steam Community. Отступ 8 px выбран как начальное значение редактора. Обе ширины обычной витрины и отступ можно изменить в интерфейсе. [Руководство сообщества](https://steamcommunity.com/sharedfiles/filedetails/?id=748624905) · [Размеры в коде](public/geometry.js).
-
-Направляющие и привязка помогают выровнять изображение по центру. Одно перетаскивание отменяется одним нажатием Ctrl+Z, повторяется через Ctrl+Shift+Z. На macOS используйте Cmd. При замене исходника можно сохранить кадрирование. Интерфейс и встроенный гайд доступны на русском и английском.
-
-## Форматы и ограничения
-
-| Исходник | Экспорт | Особенности |
+| In your Steam profile | What the editor exports | Where it goes |
 | --- | --- | --- |
-| Статический PNG, JPEG, WebP | PNG | Сохраняет прозрачность, учитывает поворот JPEG по EXIF |
-| GIF | GIF | Сохраняет все кадры, задержки и число повторов, даже если просмотр стоит на паузе |
+| **Featured Artwork Showcase** | One image, 630 px wide | Place the `-featured` file in the featured slot. |
+| **Artwork Showcase** | A 506 px left panel and a 100 px right panel of equal height | Place `-left` in the large slot and `-right` in the upper-right slot. |
 
-Для GIF нужен браузер с ImageDecoder, OffscreenCanvas и модульными Web Worker, например Chrome или Edge. Для анимированных исходников используйте GIF. Палитра экспорта содержит 64, 128 или 256 цветов, включая прозрачный. Альфа ниже 50% становится прозрачной. Меньшая палитра может уменьшить вес файла ценой плавности градиентов. Из-за кодирования полных кадров результат иногда больше оригинала.
+Height follows the source proportions until you enter a custom value. Panel widths and the 8 px gap are fixed. The gap occupies space on the shared canvas and is left out of both exported panels. [Steam Community sizing guide](https://steamcommunity.com/sharedfiles/filedetails/?id=748624905)
 
-Пределы редактора — 128 МиБ на исходный файл, 64 Мп на исходный кадр, 16 Мп на композицию и 8192 px по высоте. Для предпросмотра GIF длинная сторона ограничена 2048 px. Экспорт использует полный исходник.
+## Make your first crop
 
-## Запустить локально
+1. **Load your artwork.** Choose the showcase type, then drop a file into the editor or select **Choose file**. The language selector in the header switches between English and Russian.
+2. **Frame the image.** Drag to reposition it. **Fit** keeps the whole image visible. **Fill** covers the canvas edge to edge. Use the height field to make the composition taller or shorter.
+3. **Check the seam.** Select **Open 1:1** to inspect the final size. For two panels, press **Hold to reveal the gap** to see which pixels will be omitted. For a GIF, pause and step through frames to check whether a moving subject crosses the gap.
+4. **Save and upload.** Select **Save files**. A split showcase downloads as a ZIP by default. Extract it before uploading each panel to Steam. Individual download links also appear below the button, with the size of each file.
 
-Понадобится Node.js 20 или новее. Из корня репозитория запустите раздачу статических файлов и откройте [локальный редактор](http://127.0.0.1:4173/). Для остановки нажмите Ctrl+C.
+## Fine adjustments
+
+- **Move by a pixel.** Focus the canvas and use the arrow keys. Hold Shift to move 10 px at a time, or enter exact X and Y offsets.
+- **Find the center.** Enable center guides to see both axes. Turn on **Snap to center** to align the artwork while dragging. Guides appear only in the editor.
+- **Try another crop.** Use Ctrl+Z to undo and Ctrl+Shift+Z to redo (Cmd on macOS). One drag counts as one action.
+- **Compare artwork versions.** Leave **Keep crop when replacing the file** enabled to reuse the current height, zoom, and position with another image.
+
+## Formats and limits
+
+| Input | Output | Details |
+| --- | --- | --- |
+| Static PNG, JPEG, WebP | PNG | Preserves transparency and applies JPEG EXIF orientation. |
+| GIF | GIF | Exports every frame with its delay and loop count, including when the preview is paused. |
+
+Use Chrome or Edge for animated GIFs. The default palette allows 256 colors per frame. Try 128 or 64 for a smaller file, then check gradients and transparent edges. Animated PNG and WebP inputs are unsupported.
+
+Each artwork file uploaded to Steam should be **5 MB or smaller**. Larger source files trigger a warning in the editor. Check the size of each exported panel before uploading.
+
+Input files can be up to **128 MiB** and **64 megapixels per frame**. The output canvas supports up to **16 megapixels** and **8,192 px in height**. GIF previews are limited to 2,048 px on the longest side. Export reads the original frames.
+
+## Run locally
+
+From the repository root, start the editor with Node.js 20 or later. No package installation is required.
 
 ```sh
 node tools.mjs
 ```
 
-## Проверить и собрать
+Open [localhost:4173](http://127.0.0.1:4173/) in your browser. Press Ctrl+C in the terminal to stop the server.
 
 ```sh
-node --test
-node tools.mjs build
+node --test           # Run the tests
+node tools.mjs build  # Write the static site to dist/
 ```
 
-Сборка копирует содержимое `public/` в `dist/`. Эту папку можно раздавать через localhost или HTTPS. HTML, CSS и ES-модули работают напрямую в браузере, поэтому установка npm-пакетов не требуется. Браузер читает выбранные файлы через File API, выполняет экспорт в Web Worker и создаёт локальные ссылки для скачивания. GIF-кодировщик поставляется вместе с приложением. [Лицензия gifenc](public/vendor/LICENSE.md).
-
-## Обновление сайта
-
-Сайт опубликован на GitHub Pages. При каждом push в `main` GitHub Actions запускает тесты, собирает проект и публикует содержимое `dist/`. Ход публикации и ссылку на развёрнутую версию можно посмотреть в [истории запусков](https://github.com/ve1lchen/steam-cropper/actions/workflows/pages.yml). [Конфигурация workflow](.github/workflows/pages.yml).
+GitHub Actions runs the tests, builds the site, and deploys it to GitHub Pages on pushes to `main`. [Deployment history](https://github.com/ve1lchen/steam-cropper/actions/workflows/pages.yml)

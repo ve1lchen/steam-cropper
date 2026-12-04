@@ -1,4 +1,7 @@
 const english = {
+  "Максимальный размер одной иллюстрации для Steam — 5 МБ.": "Maximum size per Steam artwork file: 5 MB.",
+  "Файл превышает лимит 5 МБ": "File exceeds the 5 MB limit",
+  "Можно продолжить кадрирование. Перед загрузкой в Steam проверьте размер каждой сохранённой иллюстрации.": "You can keep cropping. Check the size of each exported artwork file before uploading it to Steam.",
   "Сохранять кадрирование при замене": "Keep crop when replacing the file",
   "Предыдущий кадр": "Previous frame",
   "Следующий кадр": "Next frame",

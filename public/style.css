@@ -62,3 +62,29 @@ header .local { margin-left: auto; }
 fieldset .edit-options { padding:12px 0 0; }
 .edit-options label, .card .inline-option { display:flex; align-items:center; gap:8px; }
 .edit-options input, .inline-option input { width:auto; accent-color:var(--blue); }
+
+.size-note { padding: 10px 20px; color: var(--muted); font-size: 14px; }
+#sizeWarning {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  margin-top: 8px;
+  padding: 14px;
+  border: 1px solid var(--gold);
+  border-left-width: 5px;
+  border-radius: 8px;
+  background: #383122;
+  color: #fff0c4;
+}
+#sizeWarning strong { font-size: 1.05rem; }
+#sizeWarning p { margin: 4px 0 0; }
+.warning-icon {
+  flex: none;
+  width: 24px;
+  line-height: 24px;
+  border-radius: 50%;
+  background: #f2ca65;
+  color: #302512;
+  text-align: center;
+  font-weight: 800;
+}

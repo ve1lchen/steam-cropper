@@ -5,7 +5,6 @@ import { inspect, gifTiming } from './media.js'
 
 const el = id => document.getElementById(id)
 const surfaces = [el('surface'), el('preview'), el('full')]
-const geom = ['left', 'right', 'gap', 'height']
 const pose = { zoom: 1, x: 0, y: 0 }
 let source, busy = false, autoHeight = true, results = [], drag
 for (const key of ['left', 'right', 'gap']) el(key).value = preset[key]
@@ -14,7 +13,7 @@ el('height').value = 384
 const frameCanvases = surfaces.map(surface => surface.querySelector('canvas'))
 let player, history = [], cursor = -1
 function snapshot() {
-  const values = Object.fromEntries([...geom, 'mode', 'colors'].map(key => [key, el(key).value]))
+  const values = Object.fromEntries(['height', 'mode', 'colors'].map(key => [key, el(key).value]))
   return JSON.stringify({ values, pose, autoHeight })
 }
 function remember() {
@@ -71,12 +70,10 @@ for (const [id, delta] of [['previous', -1], ['next', 1]]) el(id).onclick = () =
 }
 el('guides').onchange = () => surfaces[0].classList.toggle('guides', el('guides').checked)
 function box() {
-  const values = Object.fromEntries(geom.map(key => [key, el(key).valueAsNumber]))
-  return layout(el('mode').value, values, values.height)
+  return layout(el('mode').value, el('height').valueAsNumber)
 }
-function relevant() { return el('mode').value === 'split' ? geom : ['height'] }
 function valid() {
-  return relevant().every(key => el(key).validity.valid) && box().width * box().height <= 16000000
+  return el('height').validity.valid && box().width * box().height <= 16000000
 }
 let currentMessage = ''
 function message(text) {
@@ -91,7 +88,9 @@ function clearResults() {
 function name(tag) {
   return source.file.name.replace(/\.[^.]+$/, '') + '-' + tag + '.' + (source.type === 'gif' ? 'gif' : 'png')
 }
+const maxArtworkBytes = 5_000_000
 function render() {
+  el('sizeWarning').hidden = !source || source.file.size <= maxArtworkBytes
   const split = el('mode').value === 'split'
   historyButtons()
   playbackLabels()
@@ -115,7 +114,7 @@ function render() {
   const rect = source && placement(b, source, pose)
   el('dims').textContent = b.width + ' × ' + b.height + ' px'
   el('fullDims').textContent = el('dims').textContent
-  el('reveal').hidden = !split || +el('gap').value === 0
+  el('reveal').hidden = !split || preset.gap === 0
   for (const surface of surfaces) {
     surface.hidden = false
     const parent = surface.parentElement
@@ -123,9 +122,9 @@ function render() {
     surface.style.width = b.width * s + 'px'
     surface.style.height = b.height * s + 'px'
     const gap = surface.querySelector('.gap')
-    gap.hidden = !split || +el('gap').value === 0
+    gap.hidden = !split || preset.gap === 0
     gap.style.left = b.parts[0].width * s + 'px'
-    gap.style.width = +el('gap').value * s + 'px'
+    gap.style.width = preset.gap * s + 'px'
     if (rect) {
       const visual = surface.querySelector(player ? 'canvas' : 'img')
       Object.assign(visual.style, { left: rect.x * s + 'px', top: rect.y * s + 'px', width: rect.width * s + 'px', height: rect.height * s + 'px' })
@@ -151,7 +150,7 @@ function proportionalHeight() {
 }
 function lock(value) {
   busy = value
-  for (const id of [...geom, 'mode', 'colors', 'replace', 'choose', 'file', 'keepCrop', 'zip', 'previous', 'next', 'playPause']) el(id).disabled = busy
+  for (const id of ['height', 'mode', 'colors', 'replace', 'choose', 'file', 'keepCrop', 'zip', 'previous', 'next', 'playPause']) el(id).disabled = busy
   render()
 }
 async function load(file) {
@@ -212,13 +211,13 @@ el('file').onchange = e => load(e.target.files[0])
 window.ondragover = e => { e.preventDefault(); document.body.classList.add('drag') }
 window.ondragleave = e => { if (!e.relatedTarget) document.body.classList.remove('drag') }
 window.ondrop = e => { e.preventDefault(); document.body.classList.remove('drag'); load(e.dataTransfer.files[0]) }
-for (const id of [...geom, 'mode']) el(id).oninput = () => {
+for (const id of ['height', 'mode']) el(id).oninput = () => {
   if (id === 'height') autoHeight = false
   else proportionalHeight()
   changed()
   if (!valid()) message('Введите целые размеры в допустимых пределах. Площадь композиции — до 16 мегапикселей.')
 }
-for (const id of [...geom, 'mode', 'zoom']) el(id).onchange = remember
+for (const id of ['height', 'mode', 'zoom']) el(id).onchange = remember
 el('colors').onchange = () => { changed(); remember() }
 el('zoom').oninput = e => { pose.zoom = +e.target.value; changed() }
 for (const k of ['x', 'y']) el(k).onchange = () => { pose[k] = Math.round(el(k).valueAsNumber || 0); changed(); remember() }
