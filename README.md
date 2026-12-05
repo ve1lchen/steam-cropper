@@ -40,6 +40,10 @@ Each artwork file uploaded to Steam should be **5 MB or smaller**. Larger source
 
 Input files can be up to **128 MiB** and **64 megapixels per frame**. The output canvas supports up to **16 megapixels** and **8,192 px in height**. GIF previews are limited to 2,048 px on the longest side. Export reads the original frames.
 
+## Privacy
+
+The published site uses GoatCounter to count visits and successful exports. Each completed export counts once, including a two-panel ZIP. Images, GIFs, filenames, and crop settings stay in your browser. Analytics is disabled on localhost.
+
 ## Run locally
 
 From the repository root, start the editor with Node.js 20 or later. No package installation is required.

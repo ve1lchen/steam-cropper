@@ -1,4 +1,6 @@
 const english = {
+  "Конфиденциальность": "Privacy",
+  "На опубликованном сайте GoatCounter считает посещения и успешные экспорты. Изображения, GIF, имена файлов и настройки кадрирования остаются в браузере.": "The published site uses GoatCounter to count visits and successful exports. Images, GIFs, filenames, and crop settings stay in your browser.",
   "Максимальный размер одной иллюстрации для Steam — 5 МБ.": "Maximum size per Steam artwork file: 5 MB.",
   "Файл превышает лимит 5 МБ": "File exceeds the 5 MB limit",
   "Можно продолжить кадрирование. Перед загрузкой в Steam проверьте размер каждой сохранённой иллюстрации.": "You can keep cropping. Check the size of each exported artwork file before uploading it to Steam.",

@@ -1,8 +1,10 @@
+import { initAnalytics } from './analytics.js'
 import { initLanguage, language, t, translatedMessage } from './i18n.js'
 import { preset, layout, placement } from './geometry.js'
 import { Playback } from './playback.js'
 import { inspect, gifTiming } from './media.js'
 
+const countSuccessfulExport = initAnalytics()
 const el = id => document.getElementById(id)
 const surfaces = [el('surface'), el('preview'), el('full')]
 const pose = { zoom: 1, x: 0, y: 0 }
@@ -286,6 +288,7 @@ el('save').onclick = () => {
         if (!data.archive || i === 0) a.click()
       })
       finish('Файлы готовы. Если браузер остановил загрузку, используйте ссылки под кнопкой сохранения.')
+      countSuccessfulExport()
     }
     worker.postMessage({ file: source.file, type: source.type, box: b, rect: placement(b, source, pose), archiveNames: b.parts.length === 2 && el('zip').checked ? b.parts.map(p => name(p.tag)) : null, colors: +el('colors').value })
   } catch (e) { finish('Не удалось запустить экспорт. ' + e.message) }
