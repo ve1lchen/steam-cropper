@@ -5,7 +5,7 @@ import { preset, layout, placement } from './geometry.js'
 import { Playback } from './playback.js'
 import { inspect, gifTiming } from './media.js'
 
-const countSuccessfulExport = initAnalytics()
+const countEvent = initAnalytics()
 const el = id => document.getElementById(id)
 const surfaces = [el('surface'), el('preview'), el('full')]
 const pose = { zoom: 1, x: 0, y: 0 }
@@ -206,6 +206,7 @@ async function load(file) {
     history = [snapshot()]
     cursor = 0
     changed()
+    countEvent('image-loaded')
     if (!keep && Math.round(box().width * source.height / source.width) > box().height) message('Высота ограничена для экспорта. Настройте масштаб или кадрирование.')
   } catch (e) { message(e.name === 'EncodingError' ? 'Браузер не смог прочитать изображение.' : e.message) }
   finally { decoder?.close(); if (url) URL.revokeObjectURL(url); lock(false); el('file').value = '' }
@@ -272,9 +273,10 @@ el('save').onclick = () => {
   let worker
   const cancel = el('cancel')
   let finished = false
-  function finish(msg) {
+  function finish(msg, event = 'export-error') {
     if (finished) return
     finished = true
+    countEvent(event)
     worker?.terminate()
     cancel.onclick = null
     const restoreFocus = document.activeElement === cancel
@@ -284,7 +286,7 @@ el('save').onclick = () => {
     if (restoreFocus) el('save').focus()
   }
   cancel.hidden = false
-  cancel.onclick = () => finish('Экспорт отменён.')
+  cancel.onclick = () => finish('Экспорт отменён.', 'export-cancel')
   cancel.focus({ preventScroll: true })
   try {
     worker = new Worker(new URL('./export.js', import.meta.url), { type: 'module' })
@@ -308,10 +310,10 @@ el('save').onclick = () => {
       })
       el('sizeHelp').hidden = !data.blobs.some(blob => exceedsLimit(blob.size))
       labelHelp()
-      finish('Файлы готовы. Если браузер остановил загрузку, используйте ссылки под кнопкой сохранения.')
-      countSuccessfulExport()
+      finish('Файлы готовы. Если браузер остановил загрузку, используйте ссылки под кнопкой сохранения.', 'export-success')
     }
     worker.postMessage({ file: source.file, type: source.type, box: b, rect: placement(b, source, pose), archiveNames: b.parts.length === 2 && el('zip').checked ? b.parts.map(p => name(p.tag)) : null, colors: +el('colors').value })
+    countEvent('export-start')
   } catch (e) { finish('Не удалось запустить экспорт. ' + e.message) }
 }
 new ResizeObserver(render).observe(el('stage'))

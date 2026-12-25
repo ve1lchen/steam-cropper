@@ -1,36 +1,35 @@
-// Only the number of completed exports is buffered while count.js loads.
+// Use GoatCounter's /count endpoint directly. count.js adds screen and query data.
+const events = new Set(['image-loaded', 'export-start', 'export-success', 'export-cancel', 'export-error'])
+const sitePath = '/steam-cropper/'
+
 export function initAnalytics() {
-  const sitePath = '/steam-cropper/'
   if (location.origin !== 'https://ve1lchen.github.io' || !location.pathname.startsWith(sitePath)) return () => {}
+  try {
+    if (window !== window.top || localStorage.getItem('skipgc') === 't') return () => {}
+  } catch { return () => {} }
 
-  const script = document.createElement('script')
-  script.async = true
-  script.referrerPolicy = 'no-referrer'
-  script.dataset.goatcounter = 'https://ve1lchen.goatcounter.com/count'
-  script.dataset.goatcounterSettings = JSON.stringify({
-    path: sitePath, title: 'Steam Cropper', referrer: '', no_events: true,
-  })
-  script.src = 'https://gc.zgo.at/count.js'
-
-  let loading = true
-  let pending = 0
-  function countExport() {
-    if (loading) {
-      pending++
-      return
+  const pending = []
+  let sending = false
+  async function drain() {
+    sending = true
+    while (pending.length) {
+      const path = pending.shift()
+      const params = new URLSearchParams({ p: path, t: path === sitePath ? 'Steam Cropper' : path, ns: 'true' })
+      if (path !== sitePath) params.set('e', 'true')
+      try {
+        await fetch('https://ve1lchen.goatcounter.com/count?' + params, {
+          mode: 'no-cors', credentials: 'omit', referrerPolicy: 'no-referrer',
+          cache: 'no-store', keepalive: true,
+        })
+      } catch { /* A blocked counter must never interrupt editing. */ }
     }
-    try {
-      window.goatcounter?.count?.({
-        path: 'export-success', title: 'export-success', event: true, no_session: true, referrer: '',
-      })
-    } catch { /* Analytics is optional. */ }
+    sending = false
   }
-  script.onload = () => {
-    loading = false
-    for (let i = 0; i < pending; i++) countExport()
-    pending = 0
+  pending.push(sitePath)
+  drain()
+  return event => {
+    if (!events.has(event) || pending.length >= 32) return
+    pending.push(event)
+    if (!sending) drain()
   }
-  script.onerror = () => { loading = false; pending = 0 }
-  try { document.head.append(script) } catch { script.onerror() }
-  return countExport
 }

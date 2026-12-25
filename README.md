@@ -42,7 +42,7 @@ Input files can be up to **128 MiB** and **64 megapixels per frame**. The output
 
 ## Privacy
 
-The published site uses GoatCounter to count visits and successful exports. Canceled exports do not count. Each completed export counts once, including a two-panel ZIP. Images, GIFs, filenames, and crop settings stay in your browser. Analytics is disabled on localhost.
+On the published site, GoatCounter counts visits, images opened successfully, export starts, successful exports, cancellations and export errors. Counts are aggregated without linking users or sessions. Files, file details, crop settings and error messages stay in your browser. The editor sends fixed event names (`image-loaded`, `export-start`, `export-success`, `export-cancel`, `export-error`) directly to GoatCounter without cookies, referrer or URL parameters from the page. A ZIP counts as one export. These totals cannot measure individual conversion or traffic sources. Blocked requests and events beyond the 32-item queue may be lost. Analytics is disabled on localhost.
 
 ## Run locally
 
@@ -66,6 +66,7 @@ For an optional end-to-end check, run the local server above and use a second te
 ```sh
 npm install --no-save --package-lock=false playwright-core
 node browser-check.mjs
+node browser-events.mjs
 ```
 
 The check uses synthetic files in an isolated browser context on localhost. The social preview is rendered with `rsvg-convert artwork/showcase.svg -o public/showcase.png` (DejaVu Sans).
