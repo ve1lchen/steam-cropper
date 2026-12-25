@@ -1,5 +1,5 @@
 // Use GoatCounter's /count endpoint directly. count.js adds screen and query data.
-const events = new Set(['image-loaded', 'export-start', 'export-success', 'export-cancel', 'export-error'])
+const events = new Set(['image-loaded', 'demo-loaded', 'export-start', 'export-success', 'export-cancel', 'export-error'])
 const sitePath = '/steam-cropper/'
 
 export function initAnalytics() {

@@ -17,7 +17,7 @@
 <section id="editor"><h1>Редактор витрин</h1>
 <div class="columns"><section class="work"><div class="bar"><h2>Рабочее полотно</h2><span id="dims" class="mono"></span></div>
 <div class="stage" id="stage"><div class="surface" id="surface" tabindex="0" role="group" aria-label="Область кадрирования. Стрелки перемещают изображение."><img alt="" draggable="false"><canvas class="gif-frame" hidden></canvas><i class="gap"></i></div>
-<div id="empty"><i class="picture" aria-hidden="true">▧</i><b>Добавьте изображение</b><span>Перетащите файл в окно</span><button class="primary" id="choose">Выбрать файл</button><small>PNG · JPEG · WebP · GIF</small></div></div>
+<div id="empty"><i class="picture" aria-hidden="true">▧</i><b>Добавьте изображение</b><span>Перетащите файл в окно</span><div class="load-actions"><button class="primary" id="choose">Выбрать файл</button><button id="example">Попробовать пример</button></div><small>PNG · JPEG · WebP · GIF</small></div></div>
 <div class="filebar"><span id="filename">Файл не выбран</span><button id="replace" hidden>Заменить файл</button><input id="file" type="file" accept="image/png,image/jpeg,image/webp,image/gif" hidden></div>
 <div class="size-note"><span>Максимальный размер одной иллюстрации для Steam — 5 МБ.</span>
 <div id="sizeWarning" role="alert" hidden>
@@ -53,7 +53,7 @@
 <p>Скопируйте невидимый символ, очистите поле «Название» при загрузке иллюстрации и вставьте символ. Для витрины из двух частей повторите это при загрузке второй части.</p>
 <label>Символ для названия · U+2800<input id="blankTitle" readonly value="&#x2800;"></label>
 <button id="copyTitle" class="primary">Скопировать символ</button><span id="copyStatus" role="status"></span>
-<a href="https://steamcommunity.com/sharedfiles/filedetails/?id=748624905" target="_blank" rel="noopener noreferrer">Руководство в Steam Community</a></aside></div></section><details class="privacy"><summary>Конфиденциальность</summary><p>На опубликованном сайте GoatCounter считает посещения, успешные открытия изображений, запуски экспорта, завершения, отмены и ошибки. Это общие счётчики без привязки к пользователям и сеансам. Файлы, их параметры, настройки кадрирования и тексты ошибок остаются в браузере.</p></details></main>
+<a href="https://steamcommunity.com/sharedfiles/filedetails/?id=748624905" target="_blank" rel="noopener noreferrer">Руководство в Steam Community</a></aside></div></section><details class="privacy"><summary>Конфиденциальность</summary><p>На опубликованном сайте GoatCounter считает посещения, запуски экспорта, успешные экспорты, отмены и ошибки экспорта. Успешные открытия файлов и примера считаются отдельно. Это общие счётчики без привязки к пользователям и сеансам. Файлы, их параметры, настройки кадрирования и тексты ошибок остаются в браузере.</p></details></main>
 <dialog id="viewer" aria-labelledby="viewerTitle">
 <div class="bar"><h2 id="viewerTitle">Предпросмотр 1:1</h2><button id="dismiss" autofocus>Закрыть</button></div>
 <div class="profile-scroll" tabindex="0" aria-label="Композиция в полном размере"><div class="surface" id="full"><img alt="Композиция витрины" draggable="false"><canvas class="gif-frame" hidden></canvas><i class="gap"></i></div></div>

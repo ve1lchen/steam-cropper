@@ -1,4 +1,6 @@
 const english = {
+  "Попробовать пример": "Try an example",
+  "Не удалось создать пример.": "Could not create the example.",
   "Отменить экспорт": "Cancel export",
   "Экспорт отменён.": "Export canceled.",
   " байт": " bytes",
@@ -7,7 +9,7 @@ const english = {
   "Уменьшите палитру GIF или высоту и сохраните снова.": "Reduce the GIF palette or height and save again.",
   "Уменьшите высоту и сохраните снова.": "Reduce the height and save again.",
   "Конфиденциальность": "Privacy",
-  "На опубликованном сайте GoatCounter считает посещения, успешные открытия изображений, запуски экспорта, завершения, отмены и ошибки. Это общие счётчики без привязки к пользователям и сеансам. Файлы, их параметры, настройки кадрирования и тексты ошибок остаются в браузере.": "On the published site, GoatCounter counts visits, images opened successfully, export starts, successful exports, cancellations and export errors. Counts are aggregated without linking users or sessions. Files, file details, crop settings and error messages stay in your browser.",
+  "На опубликованном сайте GoatCounter считает посещения, запуски экспорта, успешные экспорты, отмены и ошибки экспорта. Успешные открытия файлов и примера считаются отдельно. Это общие счётчики без привязки к пользователям и сеансам. Файлы, их параметры, настройки кадрирования и тексты ошибок остаются в браузере.": "On the published site, GoatCounter counts visits, export starts, successful exports, cancellations and export errors. Successful file loads and example loads are counted separately. Counts are aggregated without linking users or sessions. Files, file details, crop settings and error messages stay in your browser.",
   "Максимальный размер одной иллюстрации для Steam — 5 МБ.": "Maximum size per Steam artwork file: 5 MB.",
   "Файл превышает лимит 5 МБ": "File exceeds the 5 MB limit",
   "Можно продолжить кадрирование. Перед загрузкой в Steam проверьте размер каждой сохранённой иллюстрации.": "You can keep cropping. Check the size of each exported artwork file before uploading it to Steam.",

@@ -30,6 +30,8 @@ try {
   await page.setInputFiles('#file', { name: 'broken.png', mimeType: 'image/png', buffer: Buffer.from([137,80,78,71]) })
   await page.waitForFunction(() => !document.querySelector('#file').disabled)
   assert.equal(await page.isEnabled('#save'), false)
+  await page.click('#example')
+  await page.waitForFunction(() => !document.querySelector('#save').disabled)
   await page.setInputFiles('#file', { name: 'valid.png', mimeType: 'image/png', buffer: await readFile('public/showcase.png') })
   await page.waitForFunction(() => !document.querySelector('#save').disabled)
   await page.evaluate(() => {
@@ -58,7 +60,7 @@ try {
   await Promise.all([page.waitForEvent('download'), page.click('#save')])
   await page.waitForFunction(() => !document.querySelector("#save").disabled)
   await completed
-  assert.deepEqual(counts, ['/steam-cropper/', 'image-loaded', 'export-start', 'export-cancel',
+  assert.deepEqual(counts, ['/steam-cropper/', 'demo-loaded', 'image-loaded', 'export-start', 'export-cancel',
     'export-start', 'export-error', 'export-error', 'export-start', 'export-success'])
   assert.deepEqual(unexpected, [])
   console.log('Mocked GoatCounter checks passed')

@@ -53,7 +53,28 @@ try {
     await page.click('#save')
     return (await download).suggestedFilename()
   }
+  await page.setViewportSize({ width: 360, height: 800 })
+  await page.selectOption('#language', 'ru')
+  const demo = page.getByRole('button', { name: 'Попробовать пример' })
+  assert.ok(await demo.isVisible())
+  assert.ok(await page.locator('#empty').evaluate(el => {
+    const box = el.getBoundingClientRect()
+    const stage = el.parentElement.getBoundingClientRect()
+    return box.top >= stage.top && box.bottom <= stage.bottom && box.width <= stage.width
+  }))
+  await page.selectOption('#language', 'en')
+  await page.getByRole('button', { name: 'Try an example' }).press('Enter')
+  await page.waitForFunction(() => !document.querySelector('#save').disabled)
+  assert.equal(await page.evaluate(() => document.activeElement.id), 'surface')
+  assert.equal(await save(), 'aurora-showcase.zip')
+  assert.equal(await page.locator('#downloads a').count(), 3)
+  await page.selectOption('#mode', 'featured')
+  await cancel()
+  assert.equal(await save(), 'aurora-featured.png')
+  await page.selectOption('#mode', 'split')
+  await page.setViewportSize({ width: 1280, height: 720 })
   await load('noise.png', 'image/png', Buffer.from(png, 'base64'))
+  assert.equal(await page.isHidden('#example'), true)
   for (const height of ['0','8193','1','8192','4096']) {
     await page.fill('#height', height)
     assert.equal(await page.isEnabled('#save'), +height >= 1 && +height <= 8192)

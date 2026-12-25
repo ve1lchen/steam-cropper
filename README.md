@@ -15,7 +15,7 @@ Height follows the source proportions until you enter a custom value. Panel widt
 
 ## Make your first crop
 
-1. **Load your artwork.** Choose the showcase type, then drop a file into the editor or select **Choose file**. The language selector in the header switches between English and Russian.
+1. **Load your artwork.** Choose the showcase type, then drop a file into the editor or select **Choose file**. Select **Try an example** in the empty editor to generate a PNG in your browser without choosing a file. The language selector in the header switches between English and Russian.
 2. **Frame the image.** Drag to reposition it. **Fit** keeps the whole image visible. **Fill** covers the canvas edge to edge. Use the height field to make the composition taller or shorter.
 3. **Check the seam.** Select **Open 1:1** to inspect the final size. For two panels, press **Hold to reveal the gap** to see which pixels will be omitted. For a GIF, pause and step through frames to check whether a moving subject crosses the gap.
 4. **Save and upload.** Select **Save files**. A split showcase downloads as a ZIP by default. Extract it before uploading each panel to Steam. Individual download links also appear below the button, with the size of each file.
@@ -42,7 +42,7 @@ Input files can be up to **128 MiB** and **64 megapixels per frame**. The output
 
 ## Privacy
 
-On the published site, GoatCounter counts visits, images opened successfully, export starts, successful exports, cancellations and export errors. Counts are aggregated without linking users or sessions. Files, file details, crop settings and error messages stay in your browser. The editor sends fixed event names (`image-loaded`, `export-start`, `export-success`, `export-cancel`, `export-error`) directly to GoatCounter without cookies, referrer or URL parameters from the page. A ZIP counts as one export. These totals cannot measure individual conversion or traffic sources. Blocked requests and events beyond the 32-item queue may be lost. Analytics is disabled on localhost.
+On the published site, GoatCounter counts visits, export starts, successful exports, cancellations and export errors. Successful file loads and example loads are counted separately. Counts are aggregated without linking users or sessions. Files, file details, crop settings and error messages stay in your browser. The editor sends fixed event names (`image-loaded`, `demo-loaded`, `export-start`, `export-success`, `export-cancel`, `export-error`) directly to GoatCounter without cookies, referrer or URL parameters from the page. A ZIP counts as one export. These totals cannot measure individual conversion or traffic sources. Blocked requests and events beyond the 32-item queue may be lost. Analytics is disabled on localhost.
 
 ## Run locally
 

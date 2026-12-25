@@ -1,3 +1,4 @@
+import { exampleFile } from './example.js'
 import { exceedsLimit } from './limits.js'
 import { initAnalytics } from './analytics.js'
 import { initLanguage, language, t, translatedMessage } from './i18n.js'
@@ -154,15 +155,16 @@ function proportionalHeight() {
 }
 function lock(value) {
   busy = value
-  for (const id of ['height', 'mode', 'colors', 'replace', 'choose', 'file', 'keepCrop', 'zip', 'previous', 'next', 'playPause']) el(id).disabled = busy
+  for (const id of ['height', 'mode', 'colors', 'replace', 'choose', 'example', 'file', 'keepCrop', 'zip', 'previous', 'next', 'playPause']) el(id).disabled = busy
   render()
 }
-async function load(file) {
-  if (!file || busy) return
+async function load(file, demo = false) {
+  if (busy || (demo ? source : !file)) return
   lock(true)
   message('Чтение файла…')
   let url, decoder
   try {
+    if (demo) file = await exampleFile()
     if (file.size > 128 * 1024 ** 2) throw Error('Выберите файл меньше 128 МиБ.')
     const buffer = await file.arrayBuffer()
     const { type } = inspect(buffer)
@@ -206,11 +208,13 @@ async function load(file) {
     history = [snapshot()]
     cursor = 0
     changed()
-    countEvent('image-loaded')
+    countEvent(demo ? 'demo-loaded' : 'image-loaded')
+    if (demo) el('surface').focus({ preventScroll: true })
     if (!keep && Math.round(box().width * source.height / source.width) > box().height) message('Высота ограничена для экспорта. Настройте масштаб или кадрирование.')
   } catch (e) { message(e.name === 'EncodingError' ? 'Браузер не смог прочитать изображение.' : e.message) }
   finally { decoder?.close(); if (url) URL.revokeObjectURL(url); lock(false); el('file').value = '' }
 }
+el('example').onclick = () => load(null, true)
 el('choose').onclick = el('replace').onclick = () => el('file').click()
 el('file').onchange = e => load(e.target.files[0])
 window.ondragover = e => { e.preventDefault(); document.body.classList.add('drag') }
