@@ -1,4 +1,11 @@
 const english = {
+  "Отменить экспорт": "Cancel export",
+  "Экспорт отменён.": "Export canceled.",
+  " байт": " bytes",
+  "Превышен лимит 5 МБ": "Exceeds 5 MB",
+  "В пределах 5 МБ": "Within 5 MB",
+  "Уменьшите палитру GIF или высоту и сохраните снова.": "Reduce the GIF palette or height and save again.",
+  "Уменьшите высоту и сохраните снова.": "Reduce the height and save again.",
   "Конфиденциальность": "Privacy",
   "На опубликованном сайте GoatCounter считает посещения и успешные экспорты. Изображения, GIF, имена файлов и настройки кадрирования остаются в браузере.": "The published site uses GoatCounter to count visits and successful exports. Images, GIFs, filenames, and crop settings stay in your browser.",
   "Максимальный размер одной иллюстрации для Steam — 5 МБ.": "Maximum size per Steam artwork file: 5 MB.",

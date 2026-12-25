@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630">
+ <defs>
+  <linearGradient id="sky" x2="0" y2="1">
+   <stop stop-color="#394577"/><stop offset=".38" stop-color="#be789c"/><stop offset=".66" stop-color="#ffbf86"/><stop offset="1" stop-color="#574678"/>
+  </linearGradient>
+  <clipPath id="panels"><rect x="565" y="82" width="416" height="466" rx="14"/><rect x="993" y="82" width="82" height="466" rx="14"/></clipPath>
+ </defs>
+ <rect width="1200" height="630" fill="#1f1f28"/>
+ <g font-family="DejaVu Sans" x="90">
+  <text x="90" y="159" font-size="21" letter-spacing="5" fill="#98bb6c">ARTWORK EDITOR</text>
+  <g font-size="92" font-weight="bold" letter-spacing="-5">
+   <text x="84" y="274" fill="#fff5de">Steam</text>
+   <text x="84" y="366" fill="#7fb4ca">Cropper</text>
+  </g>
+  <text x="90" y="455" font-size="27" fill="#dcd7ba">One image or two panels.</text>
+  <text x="90" y="498" font-size="27" fill="#dcd7ba">PNG &amp; animated GIF</text>
+ </g>
+ <g clip-path="url(#panels)">
+  <rect x="565" y="82" width="510" height="466" fill="url(#sky)"/>
+  <circle cx="850" cy="279" r="85" fill="#ffe1a0"/>
+  <path fill="#815583" d="M565 280L660 220 799 341 905 276 941 291 1045 204 1080 250V400H565Z"/>
+  <path fill="#473e71" d="M565 195L724 330 780 313 862 376 960 309 995 326 1080 253V390H565Z"/>
+  <path stroke="#ffda94" stroke-width="5" d="M774 400h152m-125 14h90m-108 18h104m-65 21h49m-58 24h43"/>
+  <path fill="#242946" d="M565 312L740 401 644 411 802 483 936 428 901 418 1080 321V550H565Z"/>
+  <path fill="#171929" d="M565 402L810 543 1080 430V555H565Z"/>
+  <path stroke="#fff4dd" stroke-width="3" d="M722 142v18m-9-9h18m210 22v12m-6-6h12m-320-48v9m-4-5h9"/>
+ </g>
+ <path fill="none" stroke="#7fb4ca" stroke-width="6" d="M546 131V63h68m412 504h68v-68"/>
+</svg>

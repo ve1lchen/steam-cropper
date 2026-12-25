@@ -36,13 +36,13 @@ Height follows the source proportions until you enter a custom value. Panel widt
 
 Use Chrome or Edge for animated GIFs. The default palette allows 256 colors per frame. Try 128 or 64 for a smaller file, then check gradients and transparent edges. Animated PNG and WebP inputs are unsupported.
 
-Each artwork file uploaded to Steam should be **5 MB or smaller**. Larger source files trigger a warning in the editor. Check the size of each exported panel before uploading.
+Each artwork file uploaded to Steam should be **5 MB or smaller**. Larger source files trigger a warning in the editor. Each exported panel shows its exact byte count and whether it fits the 5,000,000-byte limit. The ZIP itself is exempt. If a panel is too large, reduce the height or GIF palette and export again. **Cancel export** stops processing and keeps your crop for another try.
 
 Input files can be up to **128 MiB** and **64 megapixels per frame**. The output canvas supports up to **16 megapixels** and **8,192 px in height**. GIF previews are limited to 2,048 px on the longest side. Export reads the original frames.
 
 ## Privacy
 
-The published site uses GoatCounter to count visits and successful exports. Each completed export counts once, including a two-panel ZIP. Images, GIFs, filenames, and crop settings stay in your browser. Analytics is disabled on localhost.
+The published site uses GoatCounter to count visits and successful exports. Canceled exports do not count. Each completed export counts once, including a two-panel ZIP. Images, GIFs, filenames, and crop settings stay in your browser. Analytics is disabled on localhost.
 
 ## Run locally
 
@@ -60,3 +60,12 @@ node tools.mjs build  # Write the static site to dist/
 ```
 
 GitHub Actions runs the tests, builds the site, and deploys it to GitHub Pages on pushes to `main`. [Deployment history](https://github.com/ve1lchen/steam-cropper/actions/workflows/pages.yml)
+
+For an optional end-to-end check, run the local server above and use a second terminal with Google Chrome installed:
+
+```sh
+npm install --no-save --package-lock=false playwright-core
+node browser-check.mjs
+```
+
+The check uses synthetic files in an isolated browser context on localhost. The social preview is rendered with `rsvg-convert artwork/showcase.svg -o public/showcase.png` (DejaVu Sans).

@@ -1,3 +1,4 @@
+import { exceedsLimit } from './limits.js'
 import { initAnalytics } from './analytics.js'
 import { initLanguage, language, t, translatedMessage } from './i18n.js'
 import { preset, layout, placement } from './geometry.js'
@@ -86,13 +87,14 @@ function clearResults() {
   for (const url of results) URL.revokeObjectURL(url)
   results = []
   el('downloads').replaceChildren()
+  el('sizeHelp').hidden = true
 }
 function name(tag) {
   return source.file.name.replace(/\.[^.]+$/, '') + '-' + tag + '.' + (source.type === 'gif' ? 'gif' : 'png')
 }
-const maxArtworkBytes = 5_000_000
+
 function render() {
-  el('sizeWarning').hidden = !source || source.file.size <= maxArtworkBytes
+  el('sizeWarning').hidden = !source || !exceedsLimit(source.file.size)
   const split = el('mode').value === 'split'
   historyButtons()
   playbackLabels()
@@ -268,11 +270,27 @@ el('save').onclick = () => {
   message('Подготовка файлов…')
   const b = box()
   let worker
-  function finish(msg) { worker?.terminate(); lock(false); message(msg) }
+  const cancel = el('cancel')
+  let finished = false
+  function finish(msg) {
+    if (finished) return
+    finished = true
+    worker?.terminate()
+    cancel.onclick = null
+    const restoreFocus = document.activeElement === cancel
+    cancel.hidden = true
+    lock(false)
+    message(msg)
+    if (restoreFocus) el('save').focus()
+  }
+  cancel.hidden = false
+  cancel.onclick = () => finish('Экспорт отменён.')
+  cancel.focus({ preventScroll: true })
   try {
     worker = new Worker(new URL('./export.js', import.meta.url), { type: 'module' })
-    worker.onerror = () => finish('Экспорт прерван. Попробуйте уменьшить высоту или открыть приложение в Chrome или Edge.')
+    worker.onmessageerror = worker.onerror = () => finish('Экспорт прерван. Попробуйте уменьшить высоту или открыть приложение в Chrome или Edge.')
     worker.onmessage = ({ data }) => {
+      if (finished) return
       if (data.error) return finish(data.error)
       if (!data.blobs) return message('Экспорт · ' + data.progress + '%')
       const files = data.blobs.map((blob, i) => ({ blob, filename: name(b.parts[i].tag) }))
@@ -283,10 +301,13 @@ el('save').onclick = () => {
         results.push(a.href)
         a.download = filename
         a.dataset.bytes = blob.size
+        if (blob !== data.archive) a.dataset.limit = exceedsLimit(blob.size) ? 'over' : 'ok'
         labelDownload(a)
         el('downloads').append(a)
         if (!data.archive || i === 0) a.click()
       })
+      el('sizeHelp').hidden = !data.blobs.some(blob => exceedsLimit(blob.size))
+      labelHelp()
       finish('Файлы готовы. Если браузер остановил загрузку, используйте ссылки под кнопкой сохранения.')
       countSuccessfulExport()
     }
@@ -343,13 +364,24 @@ el('copyTitle').onclick = async () => {
 }
 
 function labelDownload(link) {
-  const size = (Number(link.dataset.bytes) / 1024).toLocaleString(language, { maximumFractionDigits: 1 })
-  link.textContent = t('Скачать ') + link.download + ' · ' + size + t(' КиБ')
+  const size = Number(link.dataset.bytes).toLocaleString(language)
+  link.textContent = t('Скачать ') + link.download + ' · ' + size + t(' байт')
+  if (link.dataset.limit) {
+    link.textContent += ' · ' + t(link.dataset.limit === 'over' ? 'Превышен лимит 5 МБ' : 'В пределах 5 МБ')
+  }
+}
+
+function labelHelp() {
+  const help = el('sizeHelp')
+  if (!help.hidden) help.textContent = t(source.type === 'gif'
+    ? 'Уменьшите палитру GIF или высоту и сохраните снова.'
+    : 'Уменьшите высоту и сохраните снова.')
 }
 
 initLanguage(() => {
   render()
   message(currentMessage)
+  labelHelp()
   el('copyStatus').textContent = t(el('copyStatus').dataset.message || '')
   for (const link of el('downloads').children) labelDownload(link)
 })

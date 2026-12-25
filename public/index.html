@@ -1,5 +1,17 @@
 <!doctype html>
-<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="dark"><title>Steam Cropper — редактор витрин</title><link rel="stylesheet" href="./style.css"></head>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="dark"><title>Steam Cropper — редактор витрин</title>
+<meta name="description" content="Подготовьте PNG или GIF для витрины Steam. Кадрируйте одну иллюстрацию или разделите её на две панели прямо в браузере без загрузки на сервер.">
+<link rel="canonical" href="https://ve1lchen.github.io/steam-cropper/">
+<meta property="og:url" content="https://ve1lchen.github.io/steam-cropper/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Steam Cropper">
+<meta property="og:description" content="Crop PNGs and animated GIFs for Steam showcases. Preview the gap and export one artwork or two aligned panels locally.">
+<meta property="og:image" content="https://ve1lchen.github.io/steam-cropper/showcase.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Steam Cropper — a mountain sunset split across two artwork panels">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="./style.css"></head>
 <body><header><div class="brand"><i class="logo" aria-hidden="true"></i>Steam Cropper</div><span class="local">◉ &nbsp; Локальная обработка</span><select id="language" aria-label="Язык / Language"><option value="ru" lang="ru">Русский</option><option value="en" lang="en">English</option></select></header>
 <main><nav class="tabs" aria-label="Разделы приложения"><a href="#editor" aria-current="page">Редактор</a><a href="#guide">Гайд</a></nav>
 <section id="editor"><h1>Редактор витрин</h1>
@@ -22,7 +34,9 @@
 <div class="pair"><label>Высота, px<input id="height" type="number" min="1" max="8192" required></label><label id="gapLabel">Отступ, px<output id="gap"></output></label></div></section>
 <section class="card"><div class="row"><h2>Предпросмотр</h2><button id="actual" disabled aria-haspopup="dialog">Открыть 1:1</button></div><div class="mini"><div class="surface" id="preview"><img alt="" draggable="false"><canvas class="gif-frame" hidden></canvas><i class="gap"></i></div></div>
 <label id="palette" hidden>Цветов в GIF<select id="colors"><option>256</option><option>128</option><option>64</option></select></label>
-<label class="inline-option" id="zipOption"><input id="zip" type="checkbox" checked>Скачать обе части одним ZIP</label><div id="files"></div><button id="save" class="primary" disabled>Сохранить файлы</button><div id="downloads"></div></section></aside></div><p role="status" id="status" aria-live="polite"></p></section><section id="guide" hidden><h1>Как создать витрину Steam</h1>
+<label class="inline-option" id="zipOption"><input id="zip" type="checkbox" checked>Скачать обе части одним ZIP</label><div id="files"></div><button id="save" class="primary" disabled>Сохранить файлы</button><button id="cancel" hidden>Отменить экспорт</button>
+<div id="downloads" aria-live="polite"></div>
+<p id="sizeHelp" hidden></p></section></aside></div><p role="status" id="status" aria-live="polite"></p></section><section id="guide" hidden><h1>Как создать витрину Steam</h1>
 <div class="guide-layout"><article class="card steps">
 <h2>1. Выберите тип витрины</h2>
 <p>Для одной цельной картинки выберите «Избранная иллюстрация». Для композиции из широкой левой и узкой правой частей выберите «Обычная витрина».</p>
