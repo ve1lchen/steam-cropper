@@ -9,23 +9,42 @@ try {
   page.setDefaultTimeout(5000)
   const base = 'https://ve1lchen.github.io/steam-cropper/'
   const counts = []
+  const hits = []
   const unexpected = []
   await page.route('**/*', async route => {
     const req = route.request()
     const url = new URL(req.url())
     if (url.origin + url.pathname === 'https://ve1lchen.goatcounter.com/count') {
+      hits.push([...url.searchParams])
       counts.push(url.searchParams.get('p'))
       if (req.headers().referer || req.headers().cookie) unexpected.push(req.url())
       return route.fulfill({ body: '' })
     }
     if (req.url().startsWith(base)) {
-      const file = req.url().slice(base.length) || 'index.html'
+      const file = url.pathname.slice(new URL(base).pathname.length) || 'index.html'
       if (/^(?:vendor\/)?[\w.-]+\.(html|js|css|png)$/.test(file)) return route.fulfill({ path: 'public/' + file })
     }
     if (!url.pathname.endsWith('favicon.ico')) unexpected.push(req.url())
     return route.abort()
   })
-  await page.goto(base)
+  const telegram = '?utm_campaign=steam_cropper_launch&utm_source=telegram'
+  const guide = '?campaign=steam_cropper_launch&ref=steam_guide'
+  const legacy = '?campaign=promotion&ref=steam_guide'
+  for (const [search, expected] of [
+    ['', null], ['?private=secret', null], ['?campaign=unknown&ref=steam_guide', null],
+    [guide + '&ref=other', null], [telegram + '&source=other', null],
+    [guide, guide], [legacy, legacy], [telegram, telegram],
+    ['?ref=steam_guide&private=secret&campaign=promotion', legacy],
+    [telegram + '&private=secret#editor', telegram],
+  ]) {
+    const visit = page.waitForResponse(r => r.url().startsWith('https://ve1lchen.goatcounter.com/count?'))
+    await page.goto(base + search)
+    await visit
+    const fields = { p: '/steam-cropper/', t: 'Steam Cropper', ns: 'true' }
+    if (expected) fields.q = expected
+    assert.deepEqual(hits.splice(0), [Object.entries(fields)])
+    assert.deepEqual(counts.splice(0), ['/steam-cropper/'])
+  }
   await page.selectOption('#language', 'en')
   await page.setInputFiles('#file', { name: 'broken.png', mimeType: 'image/png', buffer: Buffer.from([137,80,78,71]) })
   await page.waitForFunction(() => !document.querySelector('#file').disabled)
@@ -60,8 +79,9 @@ try {
   await Promise.all([page.waitForEvent('download'), page.click('#save')])
   await page.waitForFunction(() => !document.querySelector("#save").disabled)
   await completed
-  assert.deepEqual(counts, ['/steam-cropper/', 'demo-loaded', 'image-loaded', 'export-start', 'export-cancel',
+  assert.deepEqual(counts, ['demo-loaded', 'image-loaded', 'export-start', 'export-cancel',
     'export-start', 'export-error', 'export-error', 'export-start', 'export-success'])
+  assert.deepEqual(hits, counts.map(path => Object.entries({ p: path, t: path, ns: 'true', e: 'true' })))
   assert.deepEqual(unexpected, [])
   console.log('Mocked GoatCounter checks passed')
 } finally {

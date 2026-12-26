@@ -42,7 +42,7 @@ Input files can be up to **128 MiB** and **64 megapixels per frame**. The output
 
 ## Privacy
 
-On the published site, GoatCounter counts visits, export starts, successful exports, cancellations and export errors. Successful file loads and example loads are counted separately. Counts are aggregated without linking users or sessions. Files, file details, crop settings and error messages stay in your browser. The editor sends fixed event names (`image-loaded`, `demo-loaded`, `export-start`, `export-success`, `export-cancel`, `export-error`) directly to GoatCounter without cookies, referrer or URL parameters from the page. A ZIP counts as one export. These totals cannot measure individual conversion or traffic sources. Blocked requests and events beyond the 32-item queue may be lost. Analytics is disabled on localhost.
+On the published site, GoatCounter counts visits, export starts, successful exports, cancellations and export errors. Successful file loads and example loads are counted separately. Only visits from known Telegram and Steam Guide links include fixed campaign and source tags. Counts are aggregated without linking users or sessions. Files, file details, crop settings and error messages stay in your browser. The editor sends fixed event names (`image-loaded`, `demo-loaded`, `export-start`, `export-success`, `export-cancel`, `export-error`) directly to GoatCounter without cookies or referrer. Events never include campaign tags. A ZIP counts as one export. These totals cannot measure individual conversion or attribute exports to sources. Blocked requests and events beyond the 32-item queue may be lost. Analytics is disabled on localhost.
 
 ## Run locally
 
