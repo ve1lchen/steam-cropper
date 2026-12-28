@@ -37,8 +37,8 @@ test('featured fits a square at both height extremes', () => {
   }
 })
 
-test('artwork limit is inclusive and decimal', () => {
-  assert.deepEqual([4999999, 5000000, 5000001].map(exceedsLimit), [false, false, true])
+test('artwork limit is inclusive and binary (5 MiB)', () => {
+  assert.deepEqual([4_999_999, 5_000_000, 5_000_668, 5_242_879, 5_242_880, 5_242_881].map(exceedsLimit), [false, false, false, false, false, true])
 })
 
 test('container signatures and animation errors', () => {

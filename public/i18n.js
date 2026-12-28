@@ -10,7 +10,7 @@ const english = {
   "Уменьшите высоту и сохраните снова.": "Reduce the height and save again.",
   "Конфиденциальность": "Privacy",
   "На опубликованном сайте GoatCounter считает посещения, запуски экспорта, успешные экспорты, отмены и ошибки экспорта. Успешные открытия файлов и примера считаются отдельно. Только для посещений по известным ссылкам Telegram и Steam Guide передаются фиксированные метки кампании и источника. Это общие счётчики без привязки к пользователям и сеансам. Файлы, их параметры, настройки кадрирования и тексты ошибок остаются в браузере.": "On the published site, GoatCounter counts visits, export starts, successful exports, cancellations and export errors. Successful file loads and example loads are counted separately. Only visits from known Telegram and Steam Guide links include fixed campaign and source tags. Counts are aggregated without linking users or sessions. Files, file details, crop settings and error messages stay in your browser.",
-  "Максимальный размер одной иллюстрации для Steam — 5 МБ.": "Maximum size per Steam artwork file: 5 MB.",
+  "Максимальный размер одной иллюстрации для Steam — 5 МБ (5 242 880 байт).": "Maximum size per Steam artwork file: 5 MB (5,242,880 bytes).",
   "Файл превышает лимит 5 МБ": "File exceeds the 5 MB limit",
   "Можно продолжить кадрирование. Перед загрузкой в Steam проверьте размер каждой сохранённой иллюстрации.": "You can keep cropping. Check the size of each exported artwork file before uploading it to Steam.",
   "Сохранять кадрирование при замене": "Keep crop when replacing the file",

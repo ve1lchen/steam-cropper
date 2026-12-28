@@ -46,7 +46,7 @@ For split artwork, the 8 px gap is included in the shared canvas but omitted fro
 4. **Export** — save your files, extract the ZIP if needed, and upload each panel to Steam using the [upload guide](https://ve1lchen.github.io/steam-cropper/#guide).
 
 > [!TIP]
-> Each Steam artwork file should be 5 MB or smaller. The editor checks each exported panel against 5,000,000 bytes. If a panel is too large, reduce its height or GIF palette and export again.
+> Each Steam artwork file should be 5 MB (5 MiB) or smaller. The editor checks each exported panel against 5,242,880 bytes. If a panel is too large, reduce its height or GIF palette and export again.
 
 <details>
 <summary><strong>Fine adjustments</strong></summary>
@@ -71,7 +71,7 @@ Use Chrome or Edge for animated GIFs. The default palette allows 256 colors per 
 - Input: up to 128 MiB and 64 megapixels per frame.
 - Output: up to 16 megapixels and 8,192 px in height.
 - GIF preview: up to 2,048 px on its longest side; export uses original frames.
-- Each exported artwork panel is checked against the 5,000,000-byte limit; the ZIP itself is exempt.
+- Each exported artwork panel is checked against the 5,242,880-byte limit; the ZIP itself is exempt.
 - Cancel export stops processing and preserves the crop for retry.
 
 </details>
